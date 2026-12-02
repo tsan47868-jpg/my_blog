@@ -243,6 +243,7 @@ fn layout(title: &str, section: &str, content: Markup) -> Markup {
                     nav {
                         a href="/" class=(if section == "home" { "active" } else { "" }) { "Stories" }
                         a href="/about" class=(if section == "about" { "active" } else { "" }) { "About" }
+                        a href="/manus" class=(if section == "manus" { "active" } else { "" }) { "Manus" }
                     }
                 }
                 main #main { (content) }
@@ -428,6 +429,23 @@ async fn about() -> Markup {
     )
 }
 
+async fn manus() -> Markup {
+    layout(
+        "Manus",
+        "manus",
+        html! {
+            article.story {
+                header { p.eyebrow { "A place for reflection" } h1 { "Manus" } }
+                div.prose {
+                    p { "Manus is a dedicated space within Between Homes for connecting with the people, places and experiences that shape life across Africa." }
+                    p { "Begin by reading the latest first-person accounts and field notes." }
+                    p.back { a href="/" { "Explore all stories" } }
+                }
+            }
+        },
+    )
+}
+
 #[tokio::main]
 async fn main() {
     let posts = Arc::new(load_posts());
@@ -445,6 +463,7 @@ async fn main() {
         .route("/stories/:slug", get(story))
         .route("/stories/:slug/like", post(like_story))
         .route("/about", get(about))
+        .route("/manus", get(manus))
         .nest_service("/static", ServeDir::new("static"))
         .with_state(state);
 
