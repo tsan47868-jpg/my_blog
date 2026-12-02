@@ -14,22 +14,24 @@ use std::{
 };
 use tower_http::services::ServeDir;
 
+mod pages;
+
 const SITE: &str = "Between Homes";
 const TAGLINE: &str = "Refugee life across Africa, in the words of the people living it.";
 
-struct Post {
-    slug: String,
-    title: String,
-    date: String,
-    place: String,
-    author: String,
-    summary: String,
-    image: String,
-    image_alt: String,
-    image_caption: String,
-    featured: bool,
-    body_html: String,
-    minutes: usize,
+pub(crate) struct Post {
+    pub(crate) slug: String,
+    pub(crate) title: String,
+    pub(crate) date: String,
+    pub(crate) place: String,
+    pub(crate) author: String,
+    pub(crate) summary: String,
+    pub(crate) image: String,
+    pub(crate) image_alt: String,
+    pub(crate) image_caption: String,
+    pub(crate) featured: bool,
+    pub(crate) body_html: String,
+    pub(crate) minutes: usize,
 }
 
 #[derive(Default)]
@@ -140,8 +142,16 @@ fn load_posts() -> Vec<Post> {
             Some(parse_post(&slug, &raw))
         })
         .collect();
+
+    // Rust-rendered pages live alongside the Markdown-backed posts.
+    posts.push(pages::uganda_refugee_settlements::post());
+
     // Featured posts first, then newest first.
-    posts.sort_by(|a, b| b.featured.cmp(&a.featured).then_with(|| b.date.cmp(&a.date)));
+    posts.sort_by(|a, b| {
+        b.featured
+            .cmp(&a.featured)
+            .then_with(|| b.date.cmp(&a.date))
+    });
     posts
 }
 

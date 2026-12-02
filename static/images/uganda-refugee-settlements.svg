@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Illustration of a refugee settlement in Uganda at dusk, with homes, a water tank, trees and people walking along a path">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F6D7A3"/>
+      <stop offset=".55" stop-color="#EFC07F"/>
+      <stop offset="1" stop-color="#DE9A5A"/>
+    </linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7D907C"/>
+      <stop offset="1" stop-color="#4E6156"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="800" fill="url(#sky)"/>
+  <circle cx="930" cy="205" r="96" fill="#FFF0C2" opacity=".9"/>
+  <circle cx="930" cy="205" r="132" fill="#FFF0C2" opacity=".16"/>
+
+  <g fill="#F8E2B8" opacity=".5">
+    <ellipse cx="250" cy="155" rx="120" ry="24"/>
+    <ellipse cx="355" cy="135" rx="72" ry="17"/>
+    <ellipse cx="720" cy="110" rx="100" ry="18"/>
+  </g>
+
+  <path d="M0 452 Q170 392 340 452 T680 444 T1010 456 T1200 430 V560 H0Z" fill="#B7C2A9" opacity=".75"/>
+  <path d="M0 500 Q240 438 470 505 T900 492 T1200 512 V800 H0Z" fill="#8DA08B"/>
+  <path d="M0 570 Q300 528 610 566 T1200 548 V800 H0Z" fill="url(#ground)"/>
+  <path d="M0 690 Q310 650 600 682 T1200 668 V800 H0Z" fill="#43574C"/>
+
+  <path d="M520 800 C505 730 548 690 602 650 C646 618 650 590 640 558 L706 558 C714 600 696 642 656 676 C616 710 600 752 622 800 Z" fill="#C8A577"/>
+  <path d="M540 800 C530 742 566 704 616 666 C660 632 666 600 660 570 L680 570 C688 612 670 650 634 682 C596 716 584 756 600 800 Z" fill="#D6B88A" opacity=".55"/>
+
+  <!-- homes -->
+  <g>
+    <rect x="238" y="552" width="118" height="78" rx="7" fill="#E8D8BC"/>
+    <path d="M222 558 L297 490 L372 558 Z" fill="#8B5839"/>
+    <path d="M242 552 L297 503 L352 552" fill="none" stroke="#A96E47" stroke-width="5" opacity=".55"/>
+    <rect x="278" y="588" width="34" height="42" rx="3" fill="#35504A"/>
+    <rect x="246" y="572" width="18" height="18" rx="2" fill="#B8875D"/>
+
+    <rect x="388" y="570" width="104" height="66" rx="7" fill="#DDD0B8"/>
+    <path d="M376 574 L440 516 L504 574 Z" fill="#9E6440"/>
+    <rect x="422" y="598" width="28" height="38" rx="3" fill="#35504A"/>
+    <rect x="396" y="586" width="15" height="15" rx="2" fill="#B8875D"/>
+
+    <rect x="754" y="544" width="126" height="84" rx="7" fill="#E4D3B6"/>
+    <path d="M738 550 L817 484 L896 550 Z" fill="#7E4D34"/>
+    <rect x="797" y="582" width="36" height="46" rx="3" fill="#35504A"/>
+    <rect x="764" y="562" width="18" height="18" rx="2" fill="#B8875D"/>
+    <rect x="850" y="562" width="18" height="18" rx="2" fill="#B8875D"/>
+
+    <rect x="906" y="566" width="104" height="70" rx="7" fill="#DCCBB0"/>
+    <path d="M892 572 L958 514 L1024 572 Z" fill="#8B5839"/>
+    <rect x="938" y="596" width="30" height="40" rx="3" fill="#35504A"/>
+
+    <!-- school block -->
+    <rect x="500" y="532" width="152" height="92" rx="6" fill="#D8D2C0"/>
+    <rect x="490" y="518" width="172" height="20" rx="4" fill="#8E9184"/>
+    <rect x="516" y="554" width="26" height="24" rx="2" fill="#6D8A86"/>
+    <rect x="556" y="554" width="26" height="24" rx="2" fill="#6D8A86"/>
+    <rect x="596" y="554" width="26" height="24" rx="2" fill="#6D8A86"/>
+    <rect x="636" y="554" width="26" height="24" rx="2" fill="#6D8A86"/>
+    <rect x="560" y="594" width="34" height="30" rx="2" fill="#35504A"/>
+  </g>
+
+  <!-- water tank -->
+  <g>
+    <rect x="1052" y="492" width="8" height="96" fill="#2F4742"/>
+    <rect x="1110" y="492" width="8" height="96" fill="#2F4742"/>
+    <path d="M1056 520 L1114 566 M1114 520 L1056 566" stroke="#2F4742" stroke-width="6"/>
+    <rect x="1038" y="452" width="94" height="58" rx="9" fill="#1E6B66"/>
+    <ellipse cx="1085" cy="452" rx="47" ry="12" fill="#2C817B"/>
+    <ellipse cx="1085" cy="510" rx="47" ry="12" fill="#175A56"/>
+    <rect x="1078" y="516" width="14" height="28" fill="#175A56"/>
+    <circle cx="1085" cy="548" r="7" fill="#C8A577"/>
+  </g>
+
+  <!-- solar panel -->
+  <g transform="translate(1090 585) rotate(-14)">
+    <rect width="74" height="42" rx="3" fill="#2F4742"/>
+    <path d="M0 14 H74 M0 28 H74 M25 0 V42 M49 0 V42" stroke="#7E9A95" stroke-width="2" opacity=".8"/>
+  </g>
+
+  <!-- trees -->
+  <g>
+    <path d="M128 620 C132 585 130 548 122 516" stroke="#3E3428" stroke-width="9" fill="none"/>
+    <path d="M122 520 C96 500 74 486 54 480 M124 522 C150 500 176 492 198 490 M120 528 C98 524 82 530 66 540" stroke="#3E3428" stroke-width="6" fill="none"/>
+    <ellipse cx="120" cy="470" rx="82" ry="34" fill="#3D5A4A"/>
+    <ellipse cx="80" cy="486" rx="44" ry="22" fill="#486854"/>
+    <ellipse cx="160" cy="486" rx="48" ry="23" fill="#486854"/>
+
+    <path d="M1092 640 C1097 604 1094 572 1088 550" stroke="#3E3428" stroke-width="8" fill="none"/>
+    <path d="M1088 552 C1066 536 1048 528 1030 524 M1090 554 C1114 536 1134 530 1152 528" stroke="#3E3428" stroke-width="5" fill="none"/>
+    <ellipse cx="1088" cy="520" rx="66" ry="27" fill="#3D5A4A"/>
+    <ellipse cx="1054" cy="532" rx="36" ry="18" fill="#486854"/>
+    <ellipse cx="1122" cy="532" rx="38" ry="18" fill="#486854"/>
+  </g>
+
+  <!-- people walking with jerrycans -->
+  <g fill="#17252B">
+    <g transform="translate(590 650)">
+      <circle cx="0" cy="0" r="12"/>
+      <path d="M-8 14 Q0 10 8 14 L12 52 L5 52 L0 30 L-5 52 L-12 52 Z"/>
+      <rect x="12" y="26" width="14" height="18" rx="3" fill="#E9C46A"/>
+    </g>
+    <g transform="translate(632 674)">
+      <circle cx="0" cy="0" r="11"/>
+      <path d="M-7 13 Q0 9 7 13 L10 48 L4 48 L0 28 L-4 48 L-10 48 Z"/>
+      <rect x="-24" y="24" width="13" height="17" rx="3" fill="#E9C46A"/>
+    </g>
+    <g transform="translate(560 704)">
+      <circle cx="0" cy="0" r="10"/>
+      <path d="M-6 12 Q0 8 6 12 L9 44 L3 44 L0 26 L-3 44 L-9 44 Z"/>
+      <rect x="10" y="22" width="12" height="16" rx="3" fill="#E9C46A"/>
+    </g>
+  </g>
+
+  <!-- birds -->
+  <g stroke="#4B4A3D" stroke-width="2.5" fill="none" opacity=".65">
+    <path d="M300 250 q10 -8 20 0 q10 -8 20 0"/>
+    <path d="M360 220 q8 -6 16 0 q8 -6 16 0"/>
+    <path d="M745 180 q9 -7 18 0 q9 -7 18 0"/>
+  </g>
+
+  <text x="88" y="722" font-family="Georgia, serif" font-size="46" fill="#F7F3E8" letter-spacing=".5">Uganda</text>
+  <text x="90" y="754" font-family="'Public Sans', Arial, sans-serif" font-size="20" fill="#F7F3E8" opacity=".82" letter-spacing="2.6">REFUGEE SETTLEMENTS · EAST AFRICA</text>
+</svg>
