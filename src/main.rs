@@ -306,9 +306,11 @@ async fn story(
                     form.comment-form #comment-form {
                         label { "Your name" input id="comment-name" name="name" maxlength="60" autocomplete="name" required; }
                         label { "Comment" textarea id="comment-body" name="body" rows="4" maxlength="1000" required; }
-                        button type="submit" { "Post comment" }
+                        div.comment-actions {
+                            button.comment-submit type="submit" { "Submit comment" }
+                            span.comment-status #comment-status role="status" aria-live="polite" {}
+                        }
                     }
-                    p.comment-status #comment-status role="status" aria-live="polite" {}
                     p.comment-note { "Comments are public and stored in Firebase. Please respect the person who shared this story." }
                 }
 

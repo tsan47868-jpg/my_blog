@@ -37,6 +37,25 @@ function commentDate(value) {
   return null;
 }
 
+// Comments are plain text: strip any HTML tags and normalise whitespace before
+// saving and before displaying, so markup can never render as code or HTML.
+function plainText(value, maxLength) {
+  let text = String(value ?? "")
+    .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<!--[\s\S]*?-->/g, " ");
+  if (typeof DOMParser === "function") {
+    text = new DOMParser().parseFromString(text, "text/html").body.textContent ?? "";
+  } else {
+    text = text.replace(/<[^>]*>/g, "");
+  }
+  return text
+    .replace(/\r\n/g, "\n")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim()
+    .slice(0, maxLength);
+}
+
 function buildComment(doc) {
   const data = doc.data();
   const item = document.createElement("li");
@@ -44,7 +63,7 @@ function buildComment(doc) {
 
   const name = document.createElement("p");
   name.className = "comment-name";
-  name.textContent = typeof data.name === "string" ? data.name : "Anonymous";
+  name.textContent = plainText(data.name, 60) || "Anonymous";
 
   const when = document.createElement("time");
   when.className = "comment-time";
@@ -54,7 +73,7 @@ function buildComment(doc) {
 
   const body = document.createElement("p");
   body.className = "comment-body";
-  body.textContent = typeof data.body === "string" ? data.body : "";
+  body.textContent = plainText(data.body, 1000);
 
   item.append(name, when, body);
   return item;
@@ -103,8 +122,8 @@ if (section) {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const name = nameInput.value.trim().slice(0, 60);
-    const body = bodyInput.value.trim().slice(0, 1000);
+    const name = plainText(nameInput.value, 60);
+    const body = plainText(bodyInput.value, 1000);
 
     if (!name || !body) {
       status.textContent = "Please add your name and a comment.";
