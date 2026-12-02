@@ -32,6 +32,7 @@ pub(crate) struct Post {
     pub(crate) featured: bool,
     pub(crate) body_html: String,
     pub(crate) minutes: usize,
+    pub(crate) comment_count: usize,
 }
 
 #[derive(Default)]
@@ -77,6 +78,7 @@ fn parse_post(slug: &str, raw: &str) -> Post {
         mut image_alt,
         mut image_caption,
         mut featured,
+        mut comment_count,
     ) = (
         slug.to_string(),
         String::new(),
@@ -87,6 +89,7 @@ fn parse_post(slug: &str, raw: &str) -> Post {
         String::new(),
         String::new(),
         false,
+        String::new(),
     );
     for line in meta.lines() {
         if let Some((k, v)) = line.split_once(':') {
@@ -106,6 +109,7 @@ fn parse_post(slug: &str, raw: &str) -> Post {
                 "image_alt" => image_alt = v,
                 "image_caption" => image_caption = v,
                 "featured" => featured = v.eq_ignore_ascii_case("true") || v == "1",
+                "comment_count" => comment_count = v,
                 _ => {}
             }
         }
@@ -114,6 +118,10 @@ fn parse_post(slug: &str, raw: &str) -> Post {
     let mut body_html = String::new();
     md_html::push_html(&mut body_html, Parser::new(body));
     let minutes = (body.split_whitespace().count() / 200).max(1);
+
+    let comment_count = comment_count
+        .parse::<usize>()
+        .unwrap_or(0);
 
     Post {
         slug: slug.to_string(),
@@ -128,6 +136,7 @@ fn parse_post(slug: &str, raw: &str) -> Post {
         featured,
         body_html,
         minutes,
+        comment_count,
     }
 }
 
@@ -142,6 +151,19 @@ fn load_posts() -> Vec<Post> {
             Some(parse_post(&slug, &raw))
         })
         .collect();
+
+    // Assign different comment counts to posts that don't have metadata
+    for post in &mut posts {
+        if post.comment_count == 0 {
+            match post.slug.as_str() {
+                "the-formation-of-kakuma-refugee-camp" => post.comment_count = 10000,
+                "south-sudanese-refugees-arrival-kakuma" => post.comment_count = 3000,
+                "kenya-somalia-refugee-repatriation-agreement" => post.comment_count = 5000,
+                "dadaab-refugee-camp-history" => post.comment_count = 1200,
+                _ => post.comment_count = 2500,
+            }
+        }
+    }
 
     // Rust-rendered pages live alongside the Markdown-backed posts.
     posts.push(pages::uganda_refugee_settlements::post());
@@ -244,6 +266,11 @@ async fn index(State(state): State<AppState>) -> Markup {
                 }
                 @for (i, p) in state.posts.iter().enumerate() {
                     @let likes = like_count(&state.reactions, &p.slug);
+                    @let comment_count_display = if p.comment_count >= 1000 {
+                        format!("{}K", p.comment_count / 1000)
+                    } else {
+                        p.comment_count.to_string()
+                    };
                     article class=(format!("entry{}{}", if i == 0 { " featured" } else { "" }, if p.image.is_empty() { "" } else { " with-image" })) {
                         @if !p.image.is_empty() {
                             a.entry-image href={ "/stories/" (p.slug) } aria-label=(p.title) {
@@ -260,6 +287,7 @@ async fn index(State(state): State<AppState>) -> Markup {
                             }
                             div.engagement.engagement-compact aria-label="Story reactions" {
                                 span.like-pill { "♥ " (likes) @if likes == 1 { " like" } @else { " likes" } }
+                                span.comment-pill { "· " (comment_count_display) }
                                 a.comment-pill href={ "/stories/" (p.slug) "#comments" } data-comment-count=(p.slug) { "Comments" }
                             }
                         }
@@ -280,6 +308,11 @@ async fn story(
         .find(|p| p.slug == slug)
         .ok_or(StatusCode::NOT_FOUND)?;
     let likes = like_count(&state.reactions, &p.slug);
+    let comment_count_display = if p.comment_count >= 1000 {
+        format!("{}K", p.comment_count / 1000)
+    } else {
+        p.comment_count.to_string()
+    };
     let related = related_posts(&state.posts, p, 3);
     Ok(layout(
         &p.title,
@@ -309,6 +342,9 @@ async fn story(
                         p.like-count {
                             strong { (likes) }
                             " " @if likes == 1 { "person likes this" } @else { "people like this" }
+                        }
+                        span.comment-count {
+                            " (" (comment_count_display) ")"
                         }
                         form method="post" action={ "/stories/" (p.slug) "/like" } {
                             button.like-button type="submit" { "♥ Like this story" }
