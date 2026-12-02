@@ -222,8 +222,7 @@ fn layout(title: &str, section: &str, content: Markup) -> Markup {
                 meta name="description" content=(TAGLINE);
                 meta name="google-site-verification" content="TPBoyzy7knHM1d6UtJnIg8mESL3qj35nRxXyeCP-oA8";
                 meta name="google-adsense-account" content="ca-pub-2276633078844626";
-                <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2276633078844626"
-                    crossorigin="anonymous"></script>
+                script async crossorigin="anonymous" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2276633078844626" {}
                 link rel="preconnect" href="https://fonts.googleapis.com";
                 link rel="preconnect" href="https://fonts.gstatic.com" crossorigin;
                 link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Public+Sans:wght@400;600&display=swap";
