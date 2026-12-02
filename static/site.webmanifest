@@ -1,0 +1,21 @@
+{
+  "name": "Between Homes",
+  "short_name": "Between Homes",
+  "description": "Refugee life across Africa, in the words of the people living it.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F4F6F3",
+  "theme_color": "#1E6B66",
+  "icons": [
+    {
+      "src": "/static/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/static/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

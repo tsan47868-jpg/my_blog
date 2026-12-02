@@ -151,6 +151,11 @@ fn layout(title: &str, section: &str, content: Markup) -> Markup {
                 link rel="preconnect" href="https://fonts.gstatic.com" crossorigin;
                 link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Public+Sans:wght@400;600&display=swap";
                 link rel="stylesheet" href="/static/style.css";
+                link rel="icon" type="image/svg+xml" href="/static/favicon.svg";
+                link rel="icon" href="/static/favicon.ico" sizes="32x32";
+                link rel="apple-touch-icon" href="/static/icon-180.png";
+                link rel="manifest" href="/static/site.webmanifest";
+                meta name="theme-color" content="#1E6B66";
                 @if section == "home" || section == "story" {
                     script type="module" src="/static/comments.js" {}
                 }
