@@ -84,7 +84,12 @@ fn parse_post(slug: &str, raw: &str) -> Post {
     );
     for line in meta.lines() {
         if let Some((k, v)) = line.split_once(':') {
-            let v = v.trim().to_string();
+            let v = v.trim();
+            let v = v
+                .strip_prefix('"')
+                .and_then(|value| value.strip_suffix('"'))
+                .unwrap_or(v)
+                .to_string();
             match k.trim() {
                 "title" => title = v,
                 "date" => date = v,
@@ -136,6 +141,33 @@ fn load_posts() -> Vec<Post> {
 fn like_count(reactions: &ReactionsBySlug, slug: &str) -> usize {
     let map = reactions.read().unwrap_or_else(|e| e.into_inner());
     map.get(slug).map(|r| r.likes).unwrap_or(0)
+}
+
+/// Other stories, preferring ones set in the same country, then newest first.
+fn related_posts<'a>(posts: &'a [Post], current: &Post, limit: usize) -> Vec<&'a Post> {
+    let country = current
+        .place
+        .rsplit(',')
+        .next()
+        .unwrap_or("")
+        .trim()
+        .to_lowercase();
+
+    let mut others: Vec<&Post> = posts
+        .iter()
+        .filter(|post| post.slug != current.slug)
+        .collect();
+
+    others.sort_by(|a, b| {
+        let a_same_country = !country.is_empty() && a.place.to_lowercase().contains(&country);
+        let b_same_country = !country.is_empty() && b.place.to_lowercase().contains(&country);
+        b_same_country
+            .cmp(&a_same_country)
+            .then_with(|| b.date.cmp(&a.date))
+    });
+
+    others.truncate(limit);
+    others
 }
 
 fn layout(title: &str, section: &str, content: Markup) -> Markup {
@@ -230,6 +262,7 @@ async fn story(
         .find(|p| p.slug == slug)
         .ok_or(StatusCode::NOT_FOUND)?;
     let likes = like_count(&state.reactions, &p.slug);
+    let related = related_posts(&state.posts, p, 3);
     Ok(layout(
         &p.title,
         "story",
@@ -277,6 +310,26 @@ async fn story(
                     }
                     p.comment-status #comment-status role="status" aria-live="polite" {}
                     p.comment-note { "Comments are public and stored in Firebase. Please respect the person who shared this story." }
+                }
+
+                @if !related.is_empty() {
+                    section.related aria-label="Related stories" {
+                        h2 { "Related stories" }
+                        div.related-grid {
+                            @for r in &related {
+                                article.related-card {
+                                    @if !r.image.is_empty() {
+                                        a.related-image href={ "/stories/" (r.slug) } tabindex="-1" aria-hidden="true" {
+                                            img src=(r.image) alt="" loading="lazy";
+                                        }
+                                    }
+                                    p.place { (r.place) }
+                                    h3 { a href={ "/stories/" (r.slug) } { (r.title) } }
+                                    p.related-summary { (r.summary) }
+                                }
+                            }
+                        }
+                    }
                 }
 
                 p.back { a href="/" { "Back to all stories" } }
