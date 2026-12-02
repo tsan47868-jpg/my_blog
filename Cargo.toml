@@ -1,0 +1,12 @@
+[package]
+name = "between-homes"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+axum = "0.7"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net"] }
+tower-http = { version = "0.5", features = ["fs"] }
+maud = { version = "0.26", features = ["axum"] }
+pulldown-cmark = "0.12"
+serde = { version = "1", features = ["derive"] }

@@ -1,0 +1,151 @@
+:root{
+  --ink:#17252B; --paper:#F4F6F3; --river:#1E6B66; --sun:#B97A12;
+  --mist:#DCE4E0; --muted:#4D6068;
+  --panel:#17252B; --panel-ink:#F4F6F3; --panel-muted:#B8C7C2;
+  --display:"Fraunces",Georgia,serif; --text:"Public Sans",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--ink:#E9EEEB; --paper:#121C20; --river:#5FB8B0; --sun:#E0AE4C; --mist:#27363B; --muted:#9FB0B5;}
+  :root{--panel:#1E2E34; --panel-ink:#E9EEEB; --panel-muted:#AFC0BC;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.65 var(--text)}
+img{max-width:100%}
+a{color:var(--river);text-underline-offset:.2em}
+a:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:1rem;background:var(--paper);padding:.5rem}
+.top,.foot,main{max-width:68rem;margin:0 auto;padding:0 1.25rem}
+.top{display:flex;justify-content:space-between;align-items:baseline;padding-top:1.5rem;padding-bottom:1.5rem;border-bottom:2px solid var(--river)}
+.brand{font:700 1.25rem var(--display);color:var(--ink);text-decoration:none}
+.top nav a{margin-left:1.5rem;color:var(--ink);text-decoration:none;font-weight:600}
+.top nav a:hover{color:var(--river);text-decoration:underline}
+.top nav a.active{color:var(--river);text-decoration:underline;text-underline-offset:.4em}
+
+/* PAGE: home — a dark dispatch desk above a ledger of image-led cards. */
+.page-home .hero{
+  position:relative;overflow:hidden;
+  margin:2rem 0 3rem;padding:3rem;
+  background:linear-gradient(135deg,var(--panel) 0%,var(--panel) 60%,#275A55 100%);
+  color:var(--panel-ink);border-radius:1.25rem;
+}
+.page-home .hero::after{
+  content:"";position:absolute;right:-4rem;top:-4rem;
+  width:16rem;height:16rem;border-radius:50%;
+  background:rgba(185,122,18,.22);
+}
+.eyebrow{margin:0 0 1rem;font-size:.75rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--sun)}
+.page-home .hero .eyebrow{color:var(--panel-muted)}
+.page-home .hero h1{
+  position:relative;font:700 clamp(2.25rem,6vw,4.25rem)/1.05 var(--display);
+  letter-spacing:-.02em;max-width:20ch;margin:0 0 1.5rem;
+}
+.page-home .hero .lede{font-size:1.25rem;color:var(--panel-muted);max-width:42rem;margin:0}
+
+.ledger{padding-bottom:2rem}
+.entry{
+  display:grid;grid-template-columns:1fr;gap:1.25rem;
+  align-items:start;padding:1.75rem 0;border-top:1px solid var(--mist);
+}
+.entry.with-image{grid-template-columns:minmax(0,11rem) 1fr}
+.entry.featured.with-image{grid-template-columns:minmax(0,20rem) 1fr}
+.entry-image{
+  display:block;aspect-ratio:4/3;overflow:hidden;border-radius:.75rem;
+  background:var(--mist);
+}
+.entry.featured .entry-image{aspect-ratio:16/10}
+.entry-image img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
+.entry-image:hover img{transform:scale(1.04)}
+.entry .place{margin:0 0 .35rem;font:700 1.05rem var(--display);color:var(--sun)}
+.entry h2{font:700 1.75rem/1.2 var(--display);margin:0 0 .5rem}
+.entry.featured h2{font-size:2.25rem}
+.entry h2 a{color:var(--ink);text-decoration:none}
+.entry h2 a:hover{color:var(--river);text-decoration:underline}
+.entry p{margin:0 0 .5rem;max-width:42rem}
+.meta{color:var(--muted);font-size:.9rem}
+.empty{padding:2rem 0;color:var(--muted)}
+
+/* PAGE: story — a narrow reading column with a full-width photograph. */
+.page-story .story{max-width:46rem}
+.page-story .story header{border-left:4px solid var(--sun);padding-left:1.5rem;margin-bottom:2rem}
+.story h1{font:700 clamp(2rem,5vw,3rem)/1.1 var(--display);margin:.5rem 0 1rem}
+.byline{margin:0 0 .35rem;font-weight:600;color:var(--river)}
+.story-figure{margin:0 0 2.5rem}
+.story-figure img{width:100%;display:block;border-radius:.75rem;background:var(--mist)}
+.story-figure figcaption{margin-top:.65rem;color:var(--muted);font-size:.9rem;font-style:italic}
+.prose{font-size:1.15rem;line-height:1.8}
+.prose h2{font:700 1.5rem var(--display);margin-top:2.5rem}
+.prose img{border-radius:.75rem}
+.prose figure{margin:2.5rem 0}
+.prose figure img{margin:0;width:100%}
+.prose figcaption{margin-top:.6rem;color:var(--muted);font-size:.9rem;font-style:italic}
+.prose .video-card{margin:2rem 0}
+.video-embed{position:relative;aspect-ratio:16/9;border-radius:.75rem;overflow:hidden;background:var(--mist)}
+.video-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.prose .video-card figcaption{font-style:normal}
+.prose ul,.prose ol{padding-left:1.5rem}
+.prose li{margin-bottom:.4rem}
+.prose blockquote{margin:2rem 0;padding-left:1.25rem;border-left:4px solid var(--sun);font:500 1.3rem/1.5 var(--display)}
+.back{margin-top:3rem}
+
+/* PAGE: about — a quiet paper panel, distinct from the article pages. */
+.page-about .story{
+  max-width:46rem;margin:2.5rem auto;padding:2.5rem;
+  background:var(--mist);border:1px solid var(--river);border-radius:1rem;
+}
+.page-about .story header{margin-bottom:1.5rem}
+.page-about .prose p:first-of-type::first-letter{
+  float:left;font:700 3.5rem/1 var(--display);color:var(--river);padding-right:.5rem;
+}
+
+/* Reactions and comments — a shared, quiet prompt after every story. */
+.engagement{
+  margin:3rem 0 0;padding:1.5rem;
+  background:var(--mist);border-radius:1rem;
+  display:flex;align-items:center;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;
+}
+.like-box{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.like-count{margin:0;font-size:.95rem;color:var(--muted)}
+.like-count strong{font:700 1.5rem var(--display);color:var(--river)}
+.like-button{
+  cursor:pointer;border:2px solid var(--river);background:transparent;color:var(--river);
+  font:600 .95rem var(--text);padding:.6rem 1rem;border-radius:999px;
+}
+.like-button:hover{background:var(--river);color:var(--paper)}
+.engagement-note{margin:0;color:var(--muted);font-size:.9rem;max-width:20rem}
+.engagement-compact{gap:.75rem;display:flex;flex-wrap:wrap;font-size:.85rem}
+.like-pill,.comment-pill{
+  display:inline-block;padding:.2rem .65rem;border-radius:999px;
+  background:var(--mist);color:var(--muted);text-decoration:none;
+}
+.comment-pill:hover{color:var(--river);text-decoration:underline}
+
+.comments{margin-top:3rem;padding-top:2rem;border-top:1px solid var(--mist)}
+.comments h2{font:700 1.5rem var(--display);margin:0 0 1.5rem}
+.comment-list{list-style:none;margin:0 0 2rem;padding:0;display:grid;gap:1rem}
+.comment{padding:1rem 1.25rem;background:var(--mist);border-radius:.75rem;border-left:3px solid var(--sun)}
+.comment-name{margin:0 0 .35rem;font-weight:600;color:var(--river)}
+.comment-body{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.comment-form{display:grid;gap:1rem;max-width:34rem}
+.comment-form label{display:grid;gap:.35rem;font-size:.9rem;font-weight:600;color:var(--muted)}
+.comment-form input,.comment-form textarea{
+  width:100%;font:inherit;padding:.7rem .8rem;
+  border:1px solid var(--muted);border-radius:.5rem;
+  background:var(--paper);color:var(--ink);
+}
+.comment-form button{
+  justify-self:start;cursor:pointer;
+  border:0;border-radius:.5rem;padding:.7rem 1.1rem;
+  background:var(--river);color:var(--paper);font:600 .95rem var(--text);
+}
+.comment-form button:hover{filter:brightness(1.1)}
+.comment-note{margin:1rem 0 0;color:var(--muted);font-size:.85rem}
+
+.foot{padding-top:2rem;padding-bottom:3rem;margin-top:3rem;border-top:1px solid var(--mist);color:var(--muted);font-size:.9rem}
+
+@media (max-width:640px){
+  .page-home .hero{margin:1.25rem 0 2rem;padding:2rem;border-radius:1rem}
+  .entry.with-image,.entry.featured.with-image{grid-template-columns:1fr}
+  .entry-image,.entry.featured .entry-image{aspect-ratio:16/9}
+  .entry.featured h2{font-size:1.75rem}
+  .page-about .story{padding:1.5rem;margin:1.25rem auto}
+}

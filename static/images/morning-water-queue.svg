@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Illustration of a water queue at sunrise">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F2C879"/>
+      <stop offset="1" stop-color="#E9A65C"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#sky)"/>
+  <circle cx="960" cy="220" r="110" fill="#FFF0C2" opacity=".9"/>
+  <rect y="560" width="1200" height="240" fill="#6B7A6A"/>
+  <path d="M0 620 Q300 570 600 620 T1200 620 V800 H0Z" fill="#56675A"/>
+  <g fill="#2F4742">
+    <rect x="120" y="470" width="210" height="130" rx="8"/>
+    <rect x="380" y="500" width="180" height="100" rx="8"/>
+    <rect x="850" y="480" width="200" height="120" rx="8"/>
+  </g>
+  <g fill="#1E6B66">
+    <rect x="560" y="380" width="90" height="190" rx="10"/>
+    <rect x="590" y="330" width="30" height="60" rx="6"/>
+  </g>
+  <g fill="#17252B">
+    <circle cx="180" cy="600" r="26"/><rect x="158" y="626" width="44" height="90" rx="18"/>
+    <circle cx="280" cy="610" r="24"/><rect x="260" y="634" width="40" height="82" rx="16"/>
+    <circle cx="430" cy="610" r="24"/><rect x="410" y="634" width="40" height="82" rx="16"/>
+    <circle cx="500" cy="600" r="26"/><rect x="478" y="626" width="44" height="90" rx="18"/>
+  </g>
+  <g fill="#F4F6F3">
+    <rect x="230" y="650" width="26" height="46" rx="4"/>
+    <rect x="470" y="648" width="28" height="48" rx="4"/>
+  </g>
+  <text x="60" y="740" font-family="Georgia,serif" font-size="34" fill="#F4F6F3" opacity=".85">Kakuma · 6:10 a.m.</text>
+</svg>
