@@ -1,0 +1,26 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Public comments, validated on create. Nobody can edit or delete them
+    // from the browser; remove spam from the Firebase console if needed.
+    match /comments/{commentId} {
+      allow read: if true;
+
+      allow create: if request.resource.data.keys().hasOnly(
+          ['slug', 'name', 'body', 'createdAt'])
+        && request.resource.data.slug is string
+        && request.resource.data.slug.size() > 0
+        && request.resource.data.slug.size() <= 200
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 60
+        && request.resource.data.body is string
+        && request.resource.data.body.size() > 0
+        && request.resource.data.body.size() <= 1000
+        && request.resource.data.createdAt == request.time;
+
+      allow update, delete: if false;
+    }
+  }
+}

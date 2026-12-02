@@ -38,6 +38,14 @@ is controlled by Firestore security rules.
 
 ### Firebase setup
 
+This project's default Firestore database is already provisioned in
+`africa-south1` (Johannesburg), and the rules below live in `firestore.rules`.
+After editing them, deploy with:
+
+    firebase deploy --only firestore:rules
+
+To recreate the setup from scratch:
+
 1. Open the [Firebase console](https://console.firebase.google.com/) for the
    `between-homes-1c760` project and create a Firestore database.
 2. In **Firestore Database → Rules**, publish rules that allow public reads and

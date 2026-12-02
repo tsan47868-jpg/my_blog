@@ -60,7 +60,7 @@ function buildComment(doc) {
   return item;
 }
 
-function newestFirst(a, b) {
+function oldestFirst(a, b) {
   const timeA = commentDate(a.data().createdAt)?.getTime() ?? 0;
   const timeB = commentDate(b.data().createdAt)?.getTime() ?? 0;
   return timeA - timeB;
@@ -84,7 +84,7 @@ if (section) {
   onSnapshot(
     commentsQuery,
     (snapshot) => {
-      const docs = snapshot.docs.slice().sort(newestFirst);
+      const docs = snapshot.docs.slice().sort(oldestFirst);
       list.replaceChildren(...docs.map(buildComment));
       list.hidden = docs.length === 0;
       empty.hidden = docs.length > 0;
