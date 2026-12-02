@@ -312,7 +312,7 @@ async fn story(
                     ul.comment-list #comment-list hidden {}
                     form.comment-form #comment-form {
                         label { "Your name" input id="comment-name" name="name" maxlength="60" autocomplete="name" required; }
-                        label { "Comment" textarea id="comment-body" name="body" rows="4" maxlength="1000" required; }
+                        label { "Comment" textarea id="comment-body" name="body" rows="4" maxlength="1000" required {} }
                         div.comment-actions {
                             button.comment-submit type="submit" { "Submit comment" }
                             span.comment-status #comment-status role="status" aria-live="polite" {}
