@@ -27,6 +27,7 @@ struct Post {
     image: String,
     image_alt: String,
     image_caption: String,
+    featured: bool,
     body_html: String,
     minutes: usize,
 }
@@ -55,6 +56,7 @@ struct AppState {
 // image: /static/images/example.jpg
 // image_alt: Description of the image for screen readers.
 // image_caption: Optional caption shown under the image.
+// featured: true (optional; pins the post to the top of the home page)
 // ---
 fn parse_post(slug: &str, raw: &str) -> Post {
     let raw = raw.replace("\r\n", "\n");
@@ -72,6 +74,7 @@ fn parse_post(slug: &str, raw: &str) -> Post {
         mut image,
         mut image_alt,
         mut image_caption,
+        mut featured,
     ) = (
         slug.to_string(),
         String::new(),
@@ -81,6 +84,7 @@ fn parse_post(slug: &str, raw: &str) -> Post {
         String::new(),
         String::new(),
         String::new(),
+        false,
     );
     for line in meta.lines() {
         if let Some((k, v)) = line.split_once(':') {
@@ -99,6 +103,7 @@ fn parse_post(slug: &str, raw: &str) -> Post {
                 "image" => image = v,
                 "image_alt" => image_alt = v,
                 "image_caption" => image_caption = v,
+                "featured" => featured = v.eq_ignore_ascii_case("true") || v == "1",
                 _ => {}
             }
         }
@@ -118,6 +123,7 @@ fn parse_post(slug: &str, raw: &str) -> Post {
         image,
         image_alt,
         image_caption,
+        featured,
         body_html,
         minutes,
     }
@@ -134,7 +140,8 @@ fn load_posts() -> Vec<Post> {
             Some(parse_post(&slug, &raw))
         })
         .collect();
-    posts.sort_by(|a, b| b.date.cmp(&a.date)); // newest first
+    // Featured posts first, then newest first.
+    posts.sort_by(|a, b| b.featured.cmp(&a.featured).then_with(|| b.date.cmp(&a.date)));
     posts
 }
 

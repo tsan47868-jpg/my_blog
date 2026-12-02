@@ -15,12 +15,15 @@ Publish: add a Markdown file to `posts/` with this header, then restart the serv
     image: /static/images/your-photo.jpg
     image_alt: Describe the photo for screen readers.
     image_caption: Optional caption shown under the photo on the story page.
+    featured: true
     ---
 
-The `image` field is optional. Put image files in `static/images/` and reference
-them as `/static/images/<filename>`, or use a full `https://...` URL. A post with
-an image gets a thumbnail in the home ledger and a full photo at the top of the
-story. The first (newest) story is shown as a larger featured card.
+Every story needs its own cover image. Put image files in `static/images/` and
+reference them as `/static/images/<filename>`, or use a full `https://...` URL.
+The image appears as a thumbnail in the home ledger and at the top of the story.
+The first (newest) story is shown as a larger featured card. Set
+`featured: true` on any post to pin it to the top of the home page; otherwise
+posts are ordered newest first.
 
 Sections are styled differently on purpose: the home page is a dark "dispatch
 desk" with image-led cards, story pages are a narrow reading column with a
