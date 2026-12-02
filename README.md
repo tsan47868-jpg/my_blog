@@ -81,3 +81,24 @@ main guard against spam and abuse. Names and comment bodies are inserted with
 `textContent`, never as HTML, so comments are escaped when displayed.
 
 Rename the site by editing `SITE` and `TAGLINE` at the top of `src/main.rs`.
+
+## Deploying
+
+The site is a Rust server, so it runs on Cloud Run and is served through
+Firebase Hosting. Both require the Firebase project to be on the Blaze plan.
+
+1. Deploy the container from the project root:
+
+       gcloud run deploy between-homes \
+         --source . \
+         --region europe-west1 \
+         --allow-unauthenticated \
+         --port 8080
+
+2. Point Firebase Hosting at it:
+
+       firebase deploy --only hosting
+
+`firebase.json` rewrites every request to the `between-homes` Cloud Run service
+in `europe-west1`. The app reads the `PORT` environment variable, falling back to
+3000 for local development.
