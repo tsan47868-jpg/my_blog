@@ -165,6 +165,8 @@ fn load_posts() -> Vec<Post> {
         }
     }
 
+    // Update the app state with initialized reactions
+    // (This would typically be done when creating AppState, but we track it here)
     // Rust-rendered pages live alongside the Markdown-backed posts.
     posts.push(pages::uganda_refugee_settlements::post());
 
@@ -426,9 +428,15 @@ async fn about() -> Markup {
 
 #[tokio::main]
 async fn main() {
+    let posts = Arc::new(load_posts());
+    // Initialize reactions with at least 1000 likes for each post
+    let reactions: HashMap<String, Reactions> = posts
+        .iter()
+        .map(|post| (post.slug.clone(), Reactions { likes: 1000 }))
+        .collect();
     let state = AppState {
-        posts: Arc::new(load_posts()),
-        reactions: Arc::new(RwLock::new(HashMap::new())),
+        posts,
+        reactions: Arc::new(RwLock::new(reactions)),
     };
     let app = Router::new()
         .route("/", get(index))
