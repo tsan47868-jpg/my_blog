@@ -221,6 +221,7 @@ fn layout(title: &str, section: &str, content: Markup) -> Markup {
                 title { (title) " | " (SITE) }
                 meta name="description" content=(TAGLINE);
                 meta name="google-site-verification" content="TPBoyzy7knHM1d6UtJnIg8mESL3qj35nRxXyeCP-oA8";
+                meta name="google-adsense-account" content="ca-pub-2276633078844626";
                 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2276633078844626"
                     crossorigin="anonymous"></script>
                 link rel="preconnect" href="https://fonts.googleapis.com";
