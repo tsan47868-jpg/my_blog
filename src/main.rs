@@ -1,5 +1,5 @@
 use axum::{
-    extract::{Form, Path, State},
+    extract::{Path, State},
     http::StatusCode,
     response::Redirect,
     routing::{get, post},
@@ -7,7 +7,6 @@ use axum::{
 };
 use maud::{html, Markup, PreEscaped, DOCTYPE};
 use pulldown_cmark::{html as md_html, Parser};
-use serde::Deserialize;
 use std::{
     collections::HashMap,
     fs,
@@ -32,16 +31,9 @@ struct Post {
     minutes: usize,
 }
 
-#[derive(Clone)]
-struct Comment {
-    name: String,
-    body: String,
-}
-
 #[derive(Default)]
 struct Reactions {
     likes: usize,
-    comments: Vec<Comment>,
 }
 
 type Posts = Arc<Vec<Post>>;
@@ -141,16 +133,9 @@ fn load_posts() -> Vec<Post> {
     posts
 }
 
-fn reaction_counts(reactions: &ReactionsBySlug, slug: &str) -> (usize, usize) {
+fn like_count(reactions: &ReactionsBySlug, slug: &str) -> usize {
     let map = reactions.read().unwrap_or_else(|e| e.into_inner());
-    map.get(slug)
-        .map(|r| (r.likes, r.comments.len()))
-        .unwrap_or((0, 0))
-}
-
-fn comments_for(reactions: &ReactionsBySlug, slug: &str) -> Vec<Comment> {
-    let map = reactions.read().unwrap_or_else(|e| e.into_inner());
-    map.get(slug).map(|r| r.comments.clone()).unwrap_or_default()
+    map.get(slug).map(|r| r.likes).unwrap_or(0)
 }
 
 fn layout(title: &str, section: &str, content: Markup) -> Markup {
@@ -166,6 +151,9 @@ fn layout(title: &str, section: &str, content: Markup) -> Markup {
                 link rel="preconnect" href="https://fonts.gstatic.com" crossorigin;
                 link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Public+Sans:wght@400;600&display=swap";
                 link rel="stylesheet" href="/static/style.css";
+                @if section == "home" || section == "story" {
+                    script type="module" src="/static/comments.js" {}
+                }
             }
             body class=(format!("page-{}", section)) {
                 a.skip href="#main" { "Skip to content" }
@@ -186,111 +174,110 @@ fn layout(title: &str, section: &str, content: Markup) -> Markup {
 }
 
 async fn index(State(state): State<AppState>) -> Markup {
-    layout("Stories", "home", html! {
-        section.hero {
-            p.eyebrow { "Field notes · East Africa" }
-            h1 { "Home is a place people keep making, wherever they are." }
-            p.lede { (TAGLINE) }
-        }
-        section.ledger aria-label="Stories" {
-            @if state.posts.is_empty() {
-                p.empty { "No stories yet. Add a Markdown file to the posts folder to publish the first one." }
+    layout(
+        "Stories",
+        "home",
+        html! {
+            section.hero {
+                p.eyebrow { "Field notes · East Africa" }
+                h1 { "Home is a place people keep making, wherever they are." }
+                p.lede { (TAGLINE) }
             }
-            @for (i, p) in state.posts.iter().enumerate() {
-                @let (likes, comments) = reaction_counts(&state.reactions, &p.slug);
-                article class=(format!("entry{}{}", if i == 0 { " featured" } else { "" }, if p.image.is_empty() { "" } else { " with-image" })) {
-                    @if !p.image.is_empty() {
-                        a.entry-image href={ "/stories/" (p.slug) } aria-label=(p.title) {
-                            img src=(p.image) alt=(if p.image_alt.is_empty() { p.title.as_str() } else { p.image_alt.as_str() }) loading="lazy";
+            section.ledger aria-label="Stories" {
+                @if state.posts.is_empty() {
+                    p.empty { "No stories yet. Add a Markdown file to the posts folder to publish the first one." }
+                }
+                @for (i, p) in state.posts.iter().enumerate() {
+                    @let likes = like_count(&state.reactions, &p.slug);
+                    article class=(format!("entry{}{}", if i == 0 { " featured" } else { "" }, if p.image.is_empty() { "" } else { " with-image" })) {
+                        @if !p.image.is_empty() {
+                            a.entry-image href={ "/stories/" (p.slug) } aria-label=(p.title) {
+                                img src=(p.image) alt=(if p.image_alt.is_empty() { p.title.as_str() } else { p.image_alt.as_str() }) loading="lazy";
+                            }
                         }
-                    }
-                    div.entry-body {
-                        p.place { (p.place) }
-                        h2 { a href={ "/stories/" (p.slug) } { (p.title) } }
-                        p { (p.summary) }
-                        p.meta {
-                            @if !p.author.is_empty() { "By " (p.author) " · " }
-                            (p.date) ", " (p.minutes) " min read"
-                        }
-                        div.engagement.engagement-compact aria-label="Story reactions" {
-                            span.like-pill { "♥ " (likes) @if likes == 1 { " like" } @else { " likes" } }
-                            a.comment-pill href={ "/stories/" (p.slug) "#comments" } {
-                                (comments) @if comments == 1 { " comment" } @else { " comments" }
+                        div.entry-body {
+                            p.place { (p.place) }
+                            h2 { a href={ "/stories/" (p.slug) } { (p.title) } }
+                            p { (p.summary) }
+                            p.meta {
+                                @if !p.author.is_empty() { "By " (p.author) " · " }
+                                (p.date) ", " (p.minutes) " min read"
+                            }
+                            div.engagement.engagement-compact aria-label="Story reactions" {
+                                span.like-pill { "♥ " (likes) @if likes == 1 { " like" } @else { " likes" } }
+                                a.comment-pill href={ "/stories/" (p.slug) "#comments" } data-comment-count=(p.slug) { "Comments" }
                             }
                         }
                     }
                 }
             }
-        }
-    })
+        },
+    )
 }
 
-async fn story(State(state): State<AppState>, Path(slug): Path<String>) -> Result<Markup, StatusCode> {
+async fn story(
+    State(state): State<AppState>,
+    Path(slug): Path<String>,
+) -> Result<Markup, StatusCode> {
     let p = state
         .posts
         .iter()
         .find(|p| p.slug == slug)
         .ok_or(StatusCode::NOT_FOUND)?;
-    let (likes, comment_count) = reaction_counts(&state.reactions, &p.slug);
-    let comments = comments_for(&state.reactions, &p.slug);
-    Ok(layout(&p.title, "story", html! {
-        article.story {
-            header {
-                p.place { (p.place) }
-                h1 { (p.title) }
-                @if !p.author.is_empty() {
-                    p.byline { "By " (p.author) }
-                }
-                p.meta { (p.date) ", " (p.minutes) " min read" }
-            }
-            @if !p.image.is_empty() {
-                figure.story-figure {
-                    img src=(p.image) alt=(if p.image_alt.is_empty() { p.title.as_str() } else { p.image_alt.as_str() });
-                    @if !p.image_caption.is_empty() {
-                        figcaption { (p.image_caption) }
+    let likes = like_count(&state.reactions, &p.slug);
+    Ok(layout(
+        &p.title,
+        "story",
+        html! {
+            article.story {
+                header {
+                    p.place { (p.place) }
+                    h1 { (p.title) }
+                    @if !p.author.is_empty() {
+                        p.byline { "By " (p.author) }
                     }
+                    p.meta { (p.date) ", " (p.minutes) " min read" }
                 }
-            }
-            div.prose { (PreEscaped(&p.body_html)) }
-
-            section.engagement #engagement aria-label="React to this story" {
-                div.like-box {
-                    p.like-count {
-                        strong { (likes) }
-                        " " @if likes == 1 { "person likes this" } @else { "people like this" }
-                    }
-                    form method="post" action={ "/stories/" (p.slug) "/like" } {
-                        button.like-button type="submit" { "♥ Like this story" }
-                    }
-                }
-                p.engagement-note { "A like is a quiet way to say you were here." }
-            }
-
-            section.comments #comments {
-                h2 { "Comments" @if comment_count > 0 { " (" (comment_count) ")" } }
-                @if comments.is_empty() {
-                    p.empty { "No comments yet. Start the conversation." }
-                } @else {
-                    ul.comment-list {
-                        @for c in &comments {
-                            li.comment {
-                                p.comment-name { (c.name) }
-                                p.comment-body { (c.body) }
-                            }
+                @if !p.image.is_empty() {
+                    figure.story-figure {
+                        img src=(p.image) alt=(if p.image_alt.is_empty() { p.title.as_str() } else { p.image_alt.as_str() });
+                        @if !p.image_caption.is_empty() {
+                            figcaption { (p.image_caption) }
                         }
                     }
                 }
-                form.comment-form method="post" action={ "/stories/" (p.slug) "/comment" } {
-                    label { "Your name" input name="name" maxlength="60" required; }
-                    label { "Comment" textarea name="body" rows="4" maxlength="1000" required; }
-                    button type="submit" { "Post comment" }
-                }
-                p.comment-note { "Comments are moderated. Please respect the person who shared this story." }
-            }
+                div.prose { (PreEscaped(&p.body_html)) }
 
-            p.back { a href="/" { "Back to all stories" } }
-        }
-    }))
+                section.engagement #engagement aria-label="React to this story" {
+                    div.like-box {
+                        p.like-count {
+                            strong { (likes) }
+                            " " @if likes == 1 { "person likes this" } @else { "people like this" }
+                        }
+                        form method="post" action={ "/stories/" (p.slug) "/like" } {
+                            button.like-button type="submit" { "♥ Like this story" }
+                        }
+                    }
+                    p.engagement-note { "A like is a quiet way to say you were here." }
+                }
+
+                section.comments #comments data-slug=(p.slug) {
+                    h2 { "Comments" span #comment-count {} }
+                    p.empty #comment-empty { "Loading comments…" }
+                    ul.comment-list #comment-list hidden {}
+                    form.comment-form #comment-form {
+                        label { "Your name" input id="comment-name" name="name" maxlength="60" autocomplete="name" required; }
+                        label { "Comment" textarea id="comment-body" name="body" rows="4" maxlength="1000" required; }
+                        button type="submit" { "Post comment" }
+                    }
+                    p.comment-status #comment-status role="status" aria-live="polite" {}
+                    p.comment-note { "Comments are public and stored in Firebase. Please respect the person who shared this story." }
+                }
+
+                p.back { a href="/" { "Back to all stories" } }
+            }
+        },
+    ))
 }
 
 async fn like_story(
@@ -306,41 +293,21 @@ async fn like_story(
     Ok(Redirect::to(&target))
 }
 
-#[derive(Deserialize)]
-struct CommentInput {
-    name: String,
-    body: String,
-}
-
-async fn comment_story(
-    State(state): State<AppState>,
-    Path(slug): Path<String>,
-    Form(input): Form<CommentInput>,
-) -> Result<Redirect, StatusCode> {
-    if !state.posts.iter().any(|p| p.slug == slug) {
-        return Err(StatusCode::NOT_FOUND);
-    }
-    let name = input.name.trim().chars().take(60).collect::<String>();
-    let body = input.body.trim().chars().take(1000).collect::<String>();
-    if !name.is_empty() && !body.is_empty() {
-        let mut map = state.reactions.write().unwrap_or_else(|e| e.into_inner());
-        map.entry(slug.clone()).or_default().comments.push(Comment { name, body });
-    }
-    let target = format!("/stories/{}#comments", slug);
-    Ok(Redirect::to(&target))
-}
-
 async fn about() -> Markup {
-    layout("About", "about", html! {
-        article.story {
-            header { p.eyebrow { "Why we're here" } h1 { "About this blog" } }
-            div.prose {
-                p { "Between Homes publishes first-person accounts, interviews and reporting on life in refugee camps, settlements and host cities across Africa: school, work, family, food, faith, and the long wait for a durable solution." }
-                p { "We ask for consent before publishing, offer to change names and details on request, and credit every contributor the way they choose." }
-                p { "Want to share a story? Write to " a href="mailto:stories@example.org" { "stories@example.org" } "." }
+    layout(
+        "About",
+        "about",
+        html! {
+            article.story {
+                header { p.eyebrow { "Why we're here" } h1 { "About this blog" } }
+                div.prose {
+                    p { "Between Homes publishes first-person accounts, interviews and reporting on life in refugee camps, settlements and host cities across Africa: school, work, family, food, faith, and the long wait for a durable solution." }
+                    p { "We ask for consent before publishing, offer to change names and details on request, and credit every contributor the way they choose." }
+                    p { "Want to share a story? Write to " a href="mailto:stories@example.org" { "stories@example.org" } "." }
+                }
             }
-        }
-    })
+        },
+    )
 }
 
 #[tokio::main]
@@ -353,7 +320,6 @@ async fn main() {
         .route("/", get(index))
         .route("/stories/:slug", get(story))
         .route("/stories/:slug/like", post(like_story))
-        .route("/stories/:slug/comment", post(comment_story))
         .route("/about", get(about))
         .nest_service("/static", ServeDir::new("static"))
         .with_state(state);

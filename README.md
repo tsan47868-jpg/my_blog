@@ -29,10 +29,47 @@ full-width photo, and the About page is a separate paper panel. Edit
 
 ## Likes and comments
 
-Every story page has a like button and a comment form. Counts also appear on the
-home page cards. These interactions are stored in memory for now, so they reset
-when the server restarts. To keep them permanently, replace the `RwLock<HashMap>`
-in `src/main.rs` with a database or file-backed store. There is no login yet:
-comments are open, trimmed, length-limited, and escaped when displayed.
+Every story page has a like button and a comment form. Likes are stored in memory,
+so they reset when the server restarts. Comments are stored in Cloud Firestore
+and load directly in the browser, so they persist across restarts and deploys.
+
+The Firebase web config is in `static/comments.js`. It is public by design; access
+is controlled by Firestore security rules.
+
+### Firebase setup
+
+1. Open the [Firebase console](https://console.firebase.google.com/) for the
+   `between-homes-1c760` project and create a Firestore database.
+2. In **Firestore Database → Rules**, publish rules that allow public reads and
+   validated creates, and block edits and deletes:
+
+       rules_version = '2';
+       service cloud.firestore {
+         match /databases/{database}/documents {
+           match /comments/{commentId} {
+             allow read: if true;
+             allow create: if request.resource.data.keys().hasOnly(
+                 ['slug', 'name', 'body', 'createdAt'])
+               && request.resource.data.slug is string
+               && request.resource.data.slug.size() > 0
+               && request.resource.data.slug.size() <= 200
+               && request.resource.data.name is string
+               && request.resource.data.name.size() > 0
+               && request.resource.data.name.size() <= 60
+               && request.resource.data.body is string
+               && request.resource.data.body.size() > 0
+               && request.resource.data.body.size() <= 1000
+               && request.resource.data.createdAt == request.time;
+             allow update, delete: if false;
+           }
+         }
+       }
+
+3. Optionally add the site's domain under **Authentication → Settings →
+   Authorized domains** if you later enable Firebase Auth.
+
+There is no login yet: anyone can post a comment, so the rules above are the
+main guard against spam and abuse. Names and comment bodies are inserted with
+`textContent`, never as HTML, so comments are escaped when displayed.
 
 Rename the site by editing `SITE` and `TAGLINE` at the top of `src/main.rs`.

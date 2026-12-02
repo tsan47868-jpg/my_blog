@@ -124,7 +124,9 @@ a:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 .comment-list{list-style:none;margin:0 0 2rem;padding:0;display:grid;gap:1rem}
 .comment{padding:1rem 1.25rem;background:var(--mist);border-radius:.75rem;border-left:3px solid var(--sun)}
 .comment-name{margin:0 0 .35rem;font-weight:600;color:var(--river)}
+.comment-time{display:block;margin:0 0 .5rem;color:var(--muted);font-size:.8rem}
 .comment-body{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.comment-status{margin:1rem 0 0;color:var(--river);font-size:.9rem;min-height:1.2em}
 .comment-form{display:grid;gap:1rem;max-width:34rem}
 .comment-form label{display:grid;gap:.35rem;font-size:.9rem;font-weight:600;color:var(--muted)}
 .comment-form input,.comment-form textarea{
