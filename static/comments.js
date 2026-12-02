@@ -98,7 +98,11 @@ if (section) {
   const status = section.querySelector("#comment-status");
   const button = form.querySelector("button");
 
-  const commentsQuery = query(commentsRef, where("slug", "==", slug));
+  const commentsQuery = query(
+    commentsRef,
+    where("slug", "==", slug),
+    where("approved", "==", true),
+  );
 
   onSnapshot(
     commentsQuery,
@@ -108,7 +112,9 @@ if (section) {
       list.hidden = docs.length === 0;
       empty.hidden = docs.length > 0;
       empty.textContent =
-        docs.length === 0 ? "No comments yet. Start the conversation." : "";
+        docs.length === 0
+          ? "No approved comments yet. New comments are reviewed before appearing."
+          : "";
       count.textContent = docs.length > 0 ? ` (${docs.length})` : "";
     },
     (error) => {
@@ -138,10 +144,11 @@ if (section) {
         slug,
         name,
         body,
+        approved: false,
         createdAt: serverTimestamp(),
       });
       form.reset();
-      status.textContent = "Thank you — your comment is live.";
+      status.textContent = "Thank you — your comment is awaiting review.";
       nameInput.focus();
     } catch (error) {
       console.error("Could not post comment:", error);
@@ -153,14 +160,18 @@ if (section) {
   });
 }
 
-// Story cards on the home page show a live comment count.
+// Story cards show the number of comments that have passed moderation.
 document.querySelectorAll("[data-comment-count]").forEach(async (link) => {
   const slug = link.dataset.commentCount;
   if (!slug) return;
 
   try {
     const snapshot = await getCountFromServer(
-      query(commentsRef, where("slug", "==", slug)),
+      query(
+        commentsRef,
+        where("slug", "==", slug),
+        where("approved", "==", true),
+      ),
     );
     const total = snapshot.data().count;
     link.textContent = total === 1 ? "1 comment" : `${total} comments`;

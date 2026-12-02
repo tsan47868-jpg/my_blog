@@ -27,17 +27,22 @@ posts are ordered newest first.
 
 Sections are styled differently on purpose: the home page is a dark "dispatch
 desk" with image-led cards, story pages are a narrow reading column with a
-full-width photo, and the About page is a separate paper panel. Edit
-`static/style.css` to change these treatments.
+full-width photo, and the About, Contact, and Privacy pages use a paper panel.
+Edit `static/style.css` to change these treatments.
 
-## Likes and comments
+## Comments and moderation
 
-Every story page has a like button and a comment form. Likes are stored in memory,
-so they reset when the server restarts. Comments are stored in Cloud Firestore
-and load directly in the browser, so they persist across restarts and deploys.
+Story pages let visitors submit comments. New comments are private until
+manually approved in Firebase; only approved comments and their counts appear
+publicly. To approve a comment, review it in the Firebase console and set its
+`approved` field to `true`. Set it back to `false` to hide it. Existing comments
+without an `approved` field remain hidden until reviewed and approved.
 
 The Firebase web config is in `static/comments.js`. It is public by design; access
-is controlled by Firestore security rules.
+is controlled by Firestore security rules. The rules allow new comments only as
+pending and prevent public edits or deletes. Firebase project administrators
+can moderate comments in the console. App Check and write-rate limiting still
+need separate Firebase configuration.
 
 ### Firebase setup
 
@@ -51,16 +56,17 @@ To recreate the setup from scratch:
 
 1. Open the [Firebase console](https://console.firebase.google.com/) for the
    `between-homes-1c760` project and create a Firestore database.
-2. In **Firestore Database → Rules**, publish rules that allow public reads and
-   validated creates, and block edits and deletes:
+2. In **Firestore Database → Rules**, publish rules that allow reads of approved
+   comments, accept validated pending comments, and block public edits and
+   deletes:
 
        rules_version = '2';
        service cloud.firestore {
          match /databases/{database}/documents {
            match /comments/{commentId} {
-             allow read: if true;
+             allow read: if resource.data.approved == true;
              allow create: if request.resource.data.keys().hasOnly(
-                 ['slug', 'name', 'body', 'createdAt'])
+                 ['slug', 'name', 'body', 'approved', 'createdAt'])
                && request.resource.data.slug is string
                && request.resource.data.slug.size() > 0
                && request.resource.data.slug.size() <= 200
@@ -70,6 +76,7 @@ To recreate the setup from scratch:
                && request.resource.data.body is string
                && request.resource.data.body.size() > 0
                && request.resource.data.body.size() <= 1000
+               && request.resource.data.approved == false
                && request.resource.data.createdAt == request.time;
              allow update, delete: if false;
            }
@@ -79,11 +86,20 @@ To recreate the setup from scratch:
 3. Optionally add the site's domain under **Authentication → Settings →
    Authorized domains** if you later enable Firebase Auth.
 
-There is no login yet: anyone can post a comment, so the rules above are the
-main guard against spam and abuse. Names and comment bodies are inserted with
+There is no login or rate limiting yet: anyone can submit a pending comment, so
+review it before approval. Names and comment bodies are inserted with
 `textContent`, never as HTML, so comments are escaped when displayed.
 
-Rename the site by editing `SITE` and `TAGLINE` at the top of `src/main.rs`.
+The site publishes `/robots.txt` and a dynamic `/sitemap.xml`. The sitemap uses
+`SITE_ORIGIN` in `src/main.rs`, which defaults to the Firebase Hosting domain;
+change it to your verified custom domain before submitting that domain to
+Search Console. Add `ads.txt` only after AdSense approval and using the account's
+exact instructions. For visitors in regions where Google requires consent,
+configure a Google-certified consent management platform in the AdSense
+account; a site privacy policy is not a substitute for that setup.
+
+Rename the site by editing `SITE`, `SITE_ORIGIN`, and `TAGLINE` at the top of
+`src/main.rs`.
 
 ## Deploying
 

@@ -19,7 +19,6 @@ pub(crate) fn post() -> Post {
         featured: true,
         body_html,
         minutes,
-        comment_count: 7500,
     }
 }
 

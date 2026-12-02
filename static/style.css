@@ -110,32 +110,21 @@ a:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 .page-about .prose p:first-of-type::first-letter{
   float:left;font:700 3.5rem/1 var(--display);color:var(--river);padding-right:.5rem;
 }
-.page-manus .story{
+.page-contact .story,.page-privacy .story{
   max-width:46rem;margin:2.5rem auto;padding:2.5rem;
   background:var(--mist);border:1px solid var(--river);border-radius:1rem;
 }
-.page-manus .story header{margin-bottom:1.5rem}
-.page-manus .prose p:first-of-type::first-letter{
+.page-contact .story header,.page-privacy .story header{margin-bottom:1.5rem}
+.page-contact .prose p:first-of-type::first-letter,
+.page-privacy .prose p:first-of-type::first-letter{
   float:left;font:700 3.5rem/1 var(--display);color:var(--river);padding-right:.5rem;
 }
+.author-profile{margin:0 0 2rem;max-width:16rem}
+.author-profile img{display:block;width:100%;height:auto;border-radius:50%}
+.author-profile figcaption{margin-top:.65rem;color:var(--muted);font-size:.9rem}
 
-/* Reactions and comments — a shared, quiet prompt after every story. */
-.engagement{
-  margin:3rem 0 0;padding:1.5rem;
-  background:var(--mist);border-radius:1rem;
-  display:flex;align-items:center;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;
-}
-.like-box{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
-.like-count{margin:0;font-size:.95rem;color:var(--muted)}
-.like-count strong{font:700 1.5rem var(--display);color:var(--river)}
-.like-button{
-  cursor:pointer;border:2px solid var(--river);background:transparent;color:var(--river);
-  font:600 .95rem var(--text);padding:.6rem 1rem;border-radius:999px;
-}
-.like-button:hover{background:var(--river);color:var(--paper)}
-.engagement-note{margin:0;color:var(--muted);font-size:.9rem;max-width:20rem}
-.engagement-compact{gap:.75rem;display:flex;flex-wrap:wrap;font-size:.85rem}
-.like-pill,.comment-pill{
+/* Comment links show only moderation-approved counts. */
+.comment-pill{
   display:inline-block;padding:.2rem .65rem;border-radius:999px;
   background:var(--mist);color:var(--muted);text-decoration:none;
 }
@@ -173,5 +162,5 @@ a:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
   .entry.with-image,.entry.featured.with-image{grid-template-columns:1fr}
   .entry-image,.entry.featured .entry-image{aspect-ratio:16/9}
   .entry.featured h2{font-size:1.75rem}
-  .page-about .story,.page-manus .story{padding:1.5rem;margin:1.25rem auto}
+  .page-about .story,.page-contact .story,.page-privacy .story{padding:1.5rem;margin:1.25rem auto}
 }

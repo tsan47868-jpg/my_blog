@@ -1,23 +1,20 @@
 use axum::{
     extract::{Path, State},
-    http::StatusCode,
-    response::Redirect,
-    routing::{get, post},
+    http::{header, HeaderValue, StatusCode},
+    response::IntoResponse,
+    routing::get,
     Router,
 };
 use maud::{html, Markup, PreEscaped, DOCTYPE};
 use pulldown_cmark::{html as md_html, Parser};
-use std::{
-    collections::HashMap,
-    fs,
-    sync::{Arc, RwLock},
-};
+use std::{fs, sync::Arc};
 use tower_http::services::ServeDir;
 
 mod pages;
 
 const SITE: &str = "Between Homes";
-const TAGLINE: &str = "Refugee life across Africa, in the words of the people living it.";
+const SITE_ORIGIN: &str = "https://between-homes-1c760.web.app";
+const TAGLINE: &str = "Stories and context on refugee life across Africa.";
 
 pub(crate) struct Post {
     pub(crate) slug: String,
@@ -32,21 +29,13 @@ pub(crate) struct Post {
     pub(crate) featured: bool,
     pub(crate) body_html: String,
     pub(crate) minutes: usize,
-    pub(crate) comment_count: usize,
-}
-
-#[derive(Default)]
-struct Reactions {
-    likes: usize,
 }
 
 type Posts = Arc<Vec<Post>>;
-type ReactionsBySlug = Arc<RwLock<HashMap<String, Reactions>>>;
 
 #[derive(Clone)]
 struct AppState {
     posts: Posts,
-    reactions: ReactionsBySlug,
 }
 
 // Posts are Markdown files in /posts with a small header:
@@ -78,7 +67,6 @@ fn parse_post(slug: &str, raw: &str) -> Post {
         mut image_alt,
         mut image_caption,
         mut featured,
-        mut comment_count,
     ) = (
         slug.to_string(),
         String::new(),
@@ -89,7 +77,6 @@ fn parse_post(slug: &str, raw: &str) -> Post {
         String::new(),
         String::new(),
         false,
-        String::new(),
     );
     for line in meta.lines() {
         if let Some((k, v)) = line.split_once(':') {
@@ -109,7 +96,6 @@ fn parse_post(slug: &str, raw: &str) -> Post {
                 "image_alt" => image_alt = v,
                 "image_caption" => image_caption = v,
                 "featured" => featured = v.eq_ignore_ascii_case("true") || v == "1",
-                "comment_count" => comment_count = v,
                 _ => {}
             }
         }
@@ -118,10 +104,6 @@ fn parse_post(slug: &str, raw: &str) -> Post {
     let mut body_html = String::new();
     md_html::push_html(&mut body_html, Parser::new(body));
     let minutes = (body.split_whitespace().count() / 200).max(1);
-
-    let comment_count = comment_count
-        .parse::<usize>()
-        .unwrap_or(0);
 
     Post {
         slug: slug.to_string(),
@@ -136,7 +118,6 @@ fn parse_post(slug: &str, raw: &str) -> Post {
         featured,
         body_html,
         minutes,
-        comment_count,
     }
 }
 
@@ -152,21 +133,6 @@ fn load_posts() -> Vec<Post> {
         })
         .collect();
 
-    // Assign different comment counts to posts that don't have metadata
-    for post in &mut posts {
-        if post.comment_count == 0 {
-            match post.slug.as_str() {
-                "the-formation-of-kakuma-refugee-camp" => post.comment_count = 10000,
-                "south-sudanese-refugees-arrival-kakuma" => post.comment_count = 3000,
-                "kenya-somalia-refugee-repatriation-agreement" => post.comment_count = 5000,
-                "dadaab-refugee-camp-history" => post.comment_count = 1200,
-                _ => post.comment_count = 2500,
-            }
-        }
-    }
-
-    // Update the app state with initialized reactions
-    // (This would typically be done when creating AppState, but we track it here)
     // Rust-rendered pages live alongside the Markdown-backed posts.
     posts.push(pages::uganda_refugee_settlements::post());
 
@@ -177,11 +143,6 @@ fn load_posts() -> Vec<Post> {
             .then_with(|| b.date.cmp(&a.date))
     });
     posts
-}
-
-fn like_count(reactions: &ReactionsBySlug, slug: &str) -> usize {
-    let map = reactions.read().unwrap_or_else(|e| e.into_inner());
-    map.get(slug).map(|r| r.likes).unwrap_or(0)
 }
 
 /// Other stories, preferring ones set in the same country, then newest first.
@@ -211,7 +172,7 @@ fn related_posts<'a>(posts: &'a [Post], current: &Post, limit: usize) -> Vec<&'a
     others
 }
 
-fn layout(title: &str, section: &str, content: Markup) -> Markup {
+fn layout(title: &str, description: &str, section: &str, content: Markup) -> Markup {
     html! {
         (DOCTYPE)
         html lang="en" {
@@ -219,7 +180,7 @@ fn layout(title: &str, section: &str, content: Markup) -> Markup {
                 meta charset="utf-8";
                 meta name="viewport" content="width=device-width, initial-scale=1";
                 title { (title) " | " (SITE) }
-                meta name="description" content=(TAGLINE);
+                meta name="description" content=(description);
                 meta name="google-site-verification" content="TPBoyzy7knHM1d6UtJnIg8mESL3qj35nRxXyeCP-oA8";
                 meta name="google-adsense-account" content="ca-pub-2276633078844626";
                 script async crossorigin="anonymous" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2276633078844626" {}
@@ -243,12 +204,16 @@ fn layout(title: &str, section: &str, content: Markup) -> Markup {
                     nav {
                         a href="/" class=(if section == "home" { "active" } else { "" }) { "Stories" }
                         a href="/about" class=(if section == "about" { "active" } else { "" }) { "About" }
-                        a href="/manus" class=(if section == "manus" { "active" } else { "" }) { "Manus" }
                     }
                 }
                 main #main { (content) }
                 footer.foot {
-                    p { (SITE) ". Every story is shared with the consent of the person who lived it." }
+                    p { (SITE) ". Stories are published with the consent of the people who share them." }
+                    p {
+                        a href="/contact" { "Contact" }
+                        " · "
+                        a href="/privacy" { "Privacy policy" }
+                    }
                 }
             }
         }
@@ -258,6 +223,7 @@ fn layout(title: &str, section: &str, content: Markup) -> Markup {
 async fn index(State(state): State<AppState>) -> Markup {
     layout(
         "Stories",
+        TAGLINE,
         "home",
         html! {
             section.hero {
@@ -270,12 +236,6 @@ async fn index(State(state): State<AppState>) -> Markup {
                     p.empty { "No stories yet. Add a Markdown file to the posts folder to publish the first one." }
                 }
                 @for (i, p) in state.posts.iter().enumerate() {
-                    @let likes = like_count(&state.reactions, &p.slug);
-                    @let comment_count_display = if p.comment_count >= 1000 {
-                        format!("{}K", p.comment_count / 1000)
-                    } else {
-                        p.comment_count.to_string()
-                    };
                     article class=(format!("entry{}{}", if i == 0 { " featured" } else { "" }, if p.image.is_empty() { "" } else { " with-image" })) {
                         @if !p.image.is_empty() {
                             a.entry-image href={ "/stories/" (p.slug) } aria-label=(p.title) {
@@ -290,11 +250,7 @@ async fn index(State(state): State<AppState>) -> Markup {
                                 @if !p.author.is_empty() { "By " (p.author) " · " }
                                 (p.date) ", " (p.minutes) " min read"
                             }
-                            div.engagement.engagement-compact aria-label="Story reactions" {
-                                span.like-pill { "♥ " (likes) @if likes == 1 { " like" } @else { " likes" } }
-                                span.comment-pill { "· " (comment_count_display) }
-                                a.comment-pill href={ "/stories/" (p.slug) "#comments" } data-comment-count=(p.slug) { "Comments" }
-                            }
+                            a.comment-pill href={ "/stories/" (p.slug) "#comments" } data-comment-count=(p.slug) { "Comments" }
                         }
                     }
                 }
@@ -312,15 +268,15 @@ async fn story(
         .iter()
         .find(|p| p.slug == slug)
         .ok_or(StatusCode::NOT_FOUND)?;
-    let likes = like_count(&state.reactions, &p.slug);
-    let comment_count_display = if p.comment_count >= 1000 {
-        format!("{}K", p.comment_count / 1000)
-    } else {
-        p.comment_count.to_string()
-    };
     let related = related_posts(&state.posts, p, 3);
+    let description = if p.summary.is_empty() {
+        p.title.as_str()
+    } else {
+        p.summary.as_str()
+    };
     Ok(layout(
         &p.title,
+        description,
         "story",
         html! {
             article.story {
@@ -342,22 +298,6 @@ async fn story(
                 }
                 div.prose { (PreEscaped(&p.body_html)) }
 
-                section.engagement #engagement aria-label="React to this story" {
-                    div.like-box {
-                        p.like-count {
-                            strong { (likes) }
-                            " " @if likes == 1 { "person likes this" } @else { "people like this" }
-                        }
-                        span.comment-count {
-                            " (" (comment_count_display) ")"
-                        }
-                        form method="post" action={ "/stories/" (p.slug) "/like" } {
-                            button.like-button type="submit" { "♥ Like this story" }
-                        }
-                    }
-                    p.engagement-note { "A like is a quiet way to say you were here." }
-                }
-
                 section.comments #comments data-slug=(p.slug) {
                     h2 { "Comments" span #comment-count {} }
                     p.empty #comment-empty { "Loading comments…" }
@@ -370,7 +310,7 @@ async fn story(
                             span.comment-status #comment-status role="status" aria-live="polite" {}
                         }
                     }
-                    p.comment-note { "Comments are public and stored in Firebase. Please respect the person who shared this story." }
+                    p.comment-note { "Comments are reviewed before publication. Your name and comment will be public if approved. Please do not include private information." }
                 }
 
                 @if !related.is_empty() {
@@ -399,71 +339,144 @@ async fn story(
     ))
 }
 
-async fn like_story(
-    State(state): State<AppState>,
-    Path(slug): Path<String>,
-) -> Result<Redirect, StatusCode> {
-    if !state.posts.iter().any(|p| p.slug == slug) {
-        return Err(StatusCode::NOT_FOUND);
-    }
-    let mut map = state.reactions.write().unwrap_or_else(|e| e.into_inner());
-    map.entry(slug.clone()).or_default().likes += 1;
-    let target = format!("/stories/{}#engagement", slug);
-    Ok(Redirect::to(&target))
-}
-
 async fn about() -> Markup {
     layout(
         "About",
+        "Meet Gai Bur Alier and learn about Between Homes’ approach to refugee-life stories.",
         "about",
         html! {
             article.story {
-                header { p.eyebrow { "Why we're here" } h1 { "About this blog" } }
+                header { p.eyebrow { "Why we're here" } h1 { "About Between Homes" } }
                 div.prose {
-                    p { "Between Homes publishes first-person accounts, interviews and reporting on life in refugee camps, settlements and host cities across Africa: school, work, family, food, faith, and the long wait for a durable solution." }
-                    p { "We ask for consent before publishing, offer to change names and details on request, and credit every contributor the way they choose." }
-                    p { "Want to share a story? Write to " a href="mailto:stories@example.org" { "stories@example.org" } "." }
+                    figure.author-profile {
+                        img src="/static/images/gai-bur-alier.jpg" alt="Portrait of Gai Bur Alier" width="640" height="640";
+                        figcaption { "Gai Bur Alier · Creative Developer & UI Designer" }
+                    }
+                    p { "Between Homes shares stories and context about life in refugee camps, settlements and host communities across Africa, including school, work, family, food, faith and the search for durable solutions." }
+                    p { "We seek consent before publishing contributors' perspectives, offer to change names and details on request, and credit contributors the way they choose." }
+                    p { "For questions or to share a story, contact " a href="mailto:tsan47868@gmail.com" { "tsan47868@gmail.com" } "." }
                 }
             }
         },
     )
 }
 
-async fn manus() -> Markup {
+async fn contact() -> Markup {
     layout(
-        "Manus",
-        "manus",
+        "Contact",
+        "Contact Between Homes about a story, correction, privacy request or other question.",
+        "contact",
         html! {
             article.story {
-                header { p.eyebrow { "A place for reflection" } h1 { "Manus" } }
+                header { p.eyebrow { "Get in touch" } h1 { "Contact" } }
                 div.prose {
-                    p { "Manus is a dedicated space within Between Homes for connecting with the people, places and experiences that shape life across Africa." }
-                    p { "Begin by reading the latest first-person accounts and field notes." }
-                    p.back { a href="/" { "Explore all stories" } }
+                    p { "For story submissions, corrections, privacy requests or general questions, email Gai Bur Alier at " a href="mailto:tsan47868@gmail.com" { "tsan47868@gmail.com" } "." }
                 }
             }
         },
+    )
+}
+
+async fn privacy() -> Markup {
+    layout(
+        "Privacy Policy",
+        "Learn what information Between Homes collects through moderated comments and advertising, and how to contact us about it.",
+        "privacy",
+        html! {
+            article.story {
+                header { p.eyebrow { "Your information" } h1 { "Privacy policy" } }
+                div.prose {
+                    p { "Between Homes is operated by Gai Bur Alier. This policy explains how the site handles information when you visit or submit a comment." }
+                    h2 { "Comments" }
+                    p { "If you submit a comment, we receive the name and comment text you provide, the story it relates to, and its submission time. Comments are stored using Google Firebase Firestore and are not displayed publicly until they have been reviewed and approved. Once approved, your name and comment are visible to other visitors. Do not include sensitive or private information in a comment." }
+                    p { "Comments are retained until the site operator removes them. You can request removal using the contact details below." }
+                    p { "To request removal of a comment or ask a privacy question, email us:" }
+                    p { a href="mailto:tsan47868@gmail.com" { "tsan47868@gmail.com" } }
+                    h2 { "Hosting and technical information" }
+                    p { "The site is served using Google Firebase Hosting and Cloud Run. These services may process technical information such as an IP address, browser details and request logs to deliver and protect the site." }
+                    h2 { "Advertising and cookies" }
+                    p {
+                        "This site loads Google AdSense advertising. Google and its advertising partners may use cookies or similar technologies to serve and measure ads. Depending on your settings and applicable consent, they may use information about visits to this and other sites."
+                    }
+                    p {
+                        "Learn more in "
+                        a href="https://policies.google.com/technologies/ads" rel="noopener noreferrer" { "Google's advertising and cookie information" }
+                        ". You can manage ad personalization in "
+                        a href="https://myadcenter.google.com/" rel="noopener noreferrer" { "My Ad Center" }
+                        "."
+                    }
+                    p { "Third-party cookies and technologies are controlled by their providers and your browser settings. This policy may be updated when the site's services change." }
+                    p.meta { "Last updated: December 2, 2026." }
+                }
+            }
+        },
+    )
+}
+
+fn xml_escape(value: &str) -> String {
+    value
+        .replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+        .replace('\'', "&apos;")
+}
+
+fn sitemap_xml(posts: &[Post]) -> String {
+    let mut paths = vec![
+        "/".to_string(),
+        "/about".to_string(),
+        "/contact".to_string(),
+        "/privacy".to_string(),
+    ];
+    paths.extend(posts.iter().map(|post| format!("/stories/{}", post.slug)));
+    let urls = paths
+        .iter()
+        .map(|path| {
+            format!(
+                "<url><loc>{}{}</loc></url>",
+                xml_escape(SITE_ORIGIN),
+                xml_escape(path)
+            )
+        })
+        .collect::<String>();
+    format!(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">{urls}</urlset>"
+    )
+}
+
+async fn robots_txt() -> impl IntoResponse {
+    (
+        [(
+            header::CONTENT_TYPE,
+            HeaderValue::from_static("text/plain; charset=utf-8"),
+        )],
+        format!("User-agent: *\nAllow: /\nSitemap: {SITE_ORIGIN}/sitemap.xml\n"),
+    )
+}
+
+async fn sitemap(State(state): State<AppState>) -> impl IntoResponse {
+    (
+        [(
+            header::CONTENT_TYPE,
+            HeaderValue::from_static("application/xml; charset=utf-8"),
+        )],
+        sitemap_xml(&state.posts),
     )
 }
 
 #[tokio::main]
 async fn main() {
     let posts = Arc::new(load_posts());
-    // Initialize reactions with at least 1000 likes for each post
-    let reactions: HashMap<String, Reactions> = posts
-        .iter()
-        .map(|post| (post.slug.clone(), Reactions { likes: 1000 }))
-        .collect();
-    let state = AppState {
-        posts,
-        reactions: Arc::new(RwLock::new(reactions)),
-    };
+    let state = AppState { posts };
     let app = Router::new()
         .route("/", get(index))
         .route("/stories/:slug", get(story))
-        .route("/stories/:slug/like", post(like_story))
         .route("/about", get(about))
-        .route("/manus", get(manus))
+        .route("/contact", get(contact))
+        .route("/privacy", get(privacy))
+        .route("/robots.txt", get(robots_txt))
+        .route("/sitemap.xml", get(sitemap))
         .nest_service("/static", ServeDir::new("static"))
         .with_state(state);
 
@@ -476,4 +489,27 @@ async fn main() {
         .unwrap();
     println!("Listening on http://localhost:{port}");
     axum::serve(listener, app).await.unwrap();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sitemap_includes_policy_pages_and_published_stories() {
+        let post = parse_post(
+            "sample-story",
+            "---\ntitle: Sample\nsummary: A sample story.\n---\nStory body.",
+        );
+        let sitemap = sitemap_xml(&[post]);
+
+        assert!(sitemap.contains(&format!("{SITE_ORIGIN}/privacy")));
+        assert!(sitemap.contains(&format!("{SITE_ORIGIN}/contact")));
+        assert!(sitemap.contains(&format!("{SITE_ORIGIN}/stories/sample-story")));
+    }
+
+    #[test]
+    fn xml_escape_encodes_reserved_characters() {
+        assert_eq!(xml_escape("a&b<c"), "a&amp;b&lt;c");
+    }
 }
